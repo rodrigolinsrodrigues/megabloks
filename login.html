@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Entrar</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  body{ min-height:100vh; display:grid; place-items:center; background:radial-gradient(120% 120% at 50% 0%, #fbe2cf 0%, transparent 55%), var(--cream); }
+  .login{ width:min(440px,92vw); background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-xl); box-shadow:var(--shadow-pop); padding:30px 32px 28px; }
+  .login .brand{ display:flex; justify-content:center; margin-bottom:6px; }
+  .login .bit{ width:96px; margin:0 auto 4px; display:block; }
+  .login h1{ text-align:center; font-size:25px; }
+  .login .sub{ text-align:center; font-weight:600; color:var(--ink-soft); font-size:14px; margin:4px 0 20px; }
+  .roles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .role{ border:2px solid var(--paper-edge); border-radius:16px; padding:14px 12px; text-align:center; cursor:pointer; background:var(--cream); transition:border-color .12s, background .12s; }
+  .role:hover{ background:#fff; }
+  .role.sel{ border-color:var(--coral); background:#fff; box-shadow:0 0 0 3px rgba(239,111,92,.18); }
+  .role .ic{ font-size:30px; } .role .nm{ font-family:var(--font-display); font-weight:800; font-size:15px; margin-top:4px; } .role .ds{ font-weight:600; font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  label{ display:block; font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--ink-soft); margin:12px 2px 5px; }
+  input, select{ width:100%; font-family:var(--font-body); font-weight:700; font-size:15px; color:var(--ink); border:2px solid var(--paper-edge); border-radius:12px; padding:12px 14px; background:var(--cream); outline:none; }
+  input:focus, select:focus{ border-color:var(--teal); background:#fff; }
+  .enter{ width:100%; justify-content:center; margin-top:20px; font-size:18px; padding:15px; }
+  .foot{ text-align:center; font-weight:600; font-size:12px; color:var(--ink-faint); margin-top:14px; }
+  .prof-field{ display:none; }
+</style>
+</head>
+<body>
+  <form class="login" id="form" autocomplete="off">
+    <span class="bit" id="bit"></span>
+    <h1>Mega<span style="color:var(--coral)">Bloks</span></h1>
+    <div class="sub">Entre para começar a resolver desafios</div>
+
+    <div class="roles">
+      <div class="role sel" data-role="aluno" id="r-aluno"><div class="ic">🎒</div><div class="nm">Sou aluno(a)</div><div class="ds">vejo o meu progresso</div></div>
+      <div class="role" data-role="professor" id="r-prof"><div class="ic">🧑‍🏫</div><div class="nm">Sou professor(a)</div><div class="ds">acompanho a turma</div></div>
+    </div>
+
+    <label for="nome">Seu nome</label>
+    <input id="nome" placeholder="Como você quer ser chamado(a)?" required>
+
+    <div id="alunoField">
+      <label for="serie">Série</label>
+      <select id="serie"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option selected>4º ano</option><option>5º ano</option><option>6º ano</option><option>7º ano</option><option>8º ano</option><option>9º ano</option></select>
+      <label for="codTurma">Código da turma</label>
+      <input id="codTurma" placeholder="ex.: 4B-MANHA">
+    </div>
+    <div id="profField" class="prof-field">
+      <label for="codigo">Código da escola/turma</label>
+      <input id="codigo" placeholder="ex.: Escola de Ensino Fundamental">
+    </div>
+
+    <button type="submit" class="btn btn-coral enter">Entrar ▶</button>
+    <div class="foot">Plataforma educacional · alinhada à BNCC Computação</div>
+  </form>
+
+<script src="bit.js"></script>
+<script src="progress.js"></script>
+<script src="auth.js"></script>
+<script>
+document.getElementById('bit').innerHTML=bitSVG(96,{wave:true});
+let role='aluno';
+function selRole(r){
+  role=r;
+  document.getElementById('r-aluno').classList.toggle('sel', r==='aluno');
+  document.getElementById('r-prof').classList.toggle('sel', r==='professor');
+  document.getElementById('alunoField').style.display = r==='aluno'?'block':'none';
+  document.getElementById('profField').style.display = r==='professor'?'block':'none';
+}
+document.getElementById('r-aluno').onclick=()=>selRole('aluno');
+document.getElementById('r-prof').onclick=()=>selRole('professor');
+
+const redirect=new URLSearchParams(location.search).get('redirect');
+function go(def){ location.href = redirect ? decodeURIComponent(redirect) : def; }
+
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nome=document.getElementById('nome').value.trim()||(role==='professor'?'Professor(a)':'Aluno(a)');
+  if(role==='aluno'){
+    const serie=document.getElementById('serie').value;
+    const codTurma=document.getElementById('codTurma').value.trim();
+    const turma = serie + (codTurma ? ' · ' + codTurma : '');
+    MBAuth.set({role:'aluno', name:nome, serie, codTurma, turma});
+    if(window.MBProg) MBProg.setStudent(nome);
+    go('index.html');
+  } else {
+    MBAuth.set({role:'professor', name:nome, turma:document.getElementById('codigo').value.trim()||'Turma'});
+    go('professor.html');
+  }
+});
+</script>
+</body>
+</html>

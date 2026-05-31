@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Ajuda</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:16px; padding:13px 26px; background:var(--paper); border-bottom:2px solid var(--paper-edge); flex-wrap:wrap; }
+  .topbar nav{ display:flex; gap:2px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--ink-soft); padding:8px 13px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); } .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .wrap{ max-width:1000px; margin:0 auto; padding:26px; }
+  h1{ font-size:32px; margin:6px 2px 4px; } .sub{ font-weight:700; color:var(--ink-soft); margin:0 2px 22px; }
+  h2{ font-size:22px; margin:28px 2px 14px; }
+  /* intro card */
+  .intro-card{ display:flex; align-items:center; gap:22px; background:linear-gradient(110deg,var(--teal),#3bb3a9); color:#fff; border-radius:var(--r-xl); padding:24px 28px; box-shadow:var(--shadow-pop); }
+  .intro-card h3{ font-size:24px; } .intro-card p{ font-weight:700; opacity:.95; margin:6px 0 14px; }
+  .intro-card .bit{ width:96px; flex:0 0 auto; }
+  /* passos */
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; }
+  .step{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:18px; box-shadow:var(--shadow-sm); }
+  .step .n{ width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-weight:800; }
+  .step h4{ font-size:16px; margin:10px 0 5px; } .step p{ font-weight:600; color:var(--ink-soft); font-size:13.5px; line-height:1.4; margin:0; }
+  /* glossário */
+  .glossary{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+  .cat{ display:flex; align-items:center; gap:12px; background:var(--paper); border:2px solid var(--paper-edge); border-radius:14px; padding:14px; box-shadow:var(--shadow-sm); }
+  .cat .dot{ width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-weight:800;font-size:18px;flex:0 0 auto; }
+  .cat .nm{ font-family:var(--font-display); font-weight:800; font-size:15px; } .cat .ds{ font-weight:700; font-size:12px; color:var(--ink-faint); }
+  /* faq */
+  .faq{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:6px 22px; box-shadow:var(--shadow-sm); }
+  details{ border-bottom:1.5px solid var(--paper-edge); padding:14px 0; } details:last-child{ border-bottom:none; }
+  summary{ font-family:var(--font-display); font-weight:700; font-size:16px; cursor:pointer; color:var(--ink); }
+  details p{ font-weight:600; color:var(--ink-soft); font-size:14px; line-height:1.5; margin:8px 0 0; }
+  /* overlay animação */
+  .ov{ position:fixed; inset:0; z-index:200; background:rgba(42,39,51,.72); backdrop-filter:blur(4px); display:none; place-items:center; padding:24px; }
+  .ov.open{ display:grid; }
+  .ov-box{ position:relative; width:min(1000px,96vw); aspect-ratio:16/9; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  .ov-box iframe{ width:100%; height:100%; border:none; }
+  .ov-close{ position:absolute; top:12px; right:14px; z-index:5; width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer; }
+</style>
+</head>
+<body data-auth="any">
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html">Trilhas</a>
+    <a href="conquistas.html">Conquistas</a>
+    <a href="ajuda.html" class="active">Ajuda</a>
+    <a href="sobre.html">Sobre</a>
+    <a href="planos.html" class="prof-only">Planos de aula</a>
+    <a href="professor.html" class="prof-only">Painel</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <h1>Central de ajuda</h1>
+  <p class="sub">Tudo o que você precisa para começar a programar com o Bit.</p>
+
+  <div class="intro-card">
+    <div class="bit" id="bit"></div>
+    <div style="flex:1">
+      <h3>🎬 Conheça o MegaBloks em 1 minuto</h3>
+      <p>O Bit te mostra, em vários cenários, como a plataforma funciona.</p>
+      <button class="btn" id="watch" style="background:#fff;color:var(--teal-dark);">▶ Assistir agora</button>
+    </div>
+  </div>
+
+  <h2>👣 Como jogar, passo a passo</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h4>Escolha uma trilha</h4><p>Na página inicial, escolha um eixo e uma trilha de desafios.</p></div>
+    <div class="step"><div class="n">2</div><h4>Arraste blocos</h4><p>Pegue os blocos do menu lateral e encaixe-os na área de código.</p></div>
+    <div class="step"><div class="n">3</div><h4>Clique em Testar ▶</h4><p>O Bit executa o seu programa e tenta chegar ao objetivo.</p></div>
+    <div class="step"><div class="n">4</div><h4>Ganhe estrelas</h4><p>Resolva com poucos blocos para ganhar até 3 estrelas! ⭐</p></div>
+  </div>
+
+  <h2>🧩 Os tipos de blocos</h2>
+  <div class="glossary" id="glossary"></div>
+
+  <h2>❓ Perguntas frequentes</h2>
+  <div class="faq">
+    <details open><summary>Preciso de internet para jogar?</summary><p>Para abrir a plataforma sim. Depois de aberta, os desafios funcionam no seu navegador.</p></details>
+    <details><summary>Como ganho mais estrelas?</summary><p>Resolva o desafio usando o mínimo de blocos possível — quanto mais enxuta a solução, mais estrelas!</p></details>
+    <details><summary>O que são os "poderes" do Bit?</summary><p>São blocos de sensores e atuadores de robótica (toque, ultrassônico, cor, LED, garra…) que aparecem nas trilhas mais avançadas.</p></details>
+    <details><summary>Sou professor(a). Como acompanho a turma?</summary><p>Entre como professor(a) para acessar o Painel e os Planos de aula alinhados à BNCC.</p></details>
+  </div>
+</div>
+
+<div class="ov" id="ov"><div class="ov-box"><button class="ov-close" id="ovClose">✕</button><iframe id="ovFr" title="Bit explica"></iframe></div></div>
+
+<script src="bit.js"></script>
+<script src="challenge-defs.js"></script>
+<script>
+document.getElementById('bit').innerHTML=bitSVG(96,{white:true,wave:true});
+// glossário a partir das categorias de blocos
+const desc={ eventos:'Começam o programa (ex.: quando ▶ iniciar).', movimento:'Fazem o Bit andar e virar.', controle:'Laços e decisões: repita, se… então.', operadores:'Lógica e comparação: e, ou, não, maior.', sensores:'Leem o ambiente: toque, cor, distância.', atuadores:'Agem no mundo: LED, garra, buzzer.', aparencia:'Mudam o visual e mostram falas.', som:'Tocam notas e sons.', variaveis:'Guardam números, como pontos.' };
+const cats=(window.MBC&&MBC.CATS)||[];
+document.getElementById('glossary').innerHTML=cats.map(c=>`
+  <div class="cat"><div class="dot" style="background:${c.cor}">${c.icon}</div>
+  <div><div class="nm">${c.nome}</div><div class="ds">${desc[c.id]||''}</div></div></div>`).join('');
+// overlay animação
+const ov=document.getElementById('ov'), fr=document.getElementById('ovFr');
+document.getElementById('watch').onclick=()=>{ if(!fr.src) fr.src='bit-explica.html'; ov.classList.add('open'); };
+document.getElementById('ovClose').onclick=()=>ov.classList.remove('open');
+ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') ov.classList.remove('open'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Variações</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* mini-blocos para amostras de estilo */
+  .vstack{ display:flex; flex-direction:column; align-items:flex-start; }
+  .vblk{ position:relative; display:inline-flex; align-items:center; gap:6px; padding:8px 13px; min-height:34px; border-radius:8px; color:#fff; font-family:var(--font-display); font-weight:700; font-size:14px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.18); white-space:nowrap; }
+  .vblk .v{ background:#fff; color:var(--ink); border-radius:999px; padding:3px 9px; font-size:12.5px; }
+  .vblk.hat{ border-radius:18px 18px 8px 8px; }
+  .vblk::after{ content:""; position:absolute; left:13px; bottom:-4px; width:18px; height:6px; border-radius:0 0 5px 5px; background:inherit; }
+  /* C-block */
+  .vc-top{ border-radius:8px 8px 0 0; }
+  .vc-wrap{ display:flex; }
+  .vc-spine{ width:13px; }
+  .vc-mouth{ padding:4px 0; }
+  .vc-bottom{ height:14px; border-radius:0 8px 8px 8px; }
+  /* estilo arredondado */
+  .arredondado .vblk{ border-radius:16px; }
+  .arredondado .vblk.hat{ border-radius:20px 20px 16px 16px; }
+  .arredondado .vblk::after, .arredondado .vc-bottom::after{ display:none; }
+  .arredondado .vc-top{ border-radius:16px 16px 0 0; }
+  .arredondado .vc-bottom{ border-radius:0 16px 16px 16px; }
+  /* estilo chanfrado */
+  .chanfrado .vblk{ border-radius:2px; }
+  .chanfrado .vblk.hat{ border-radius:8px 8px 2px 2px; }
+  .chanfrado .vc-top{ border-radius:2px 2px 0 0; }
+  .chanfrado .vc-bottom{ border-radius:0 2px 2px 2px; }
+
+  /* mocks de hero */
+  .mock{ width:100%; height:100%; overflow:hidden; font-family:var(--font-body); }
+  .mock .nav{ display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--paper); border-bottom:2px solid var(--paper-edge); font-family:var(--font-display); font-weight:800; font-size:13px; }
+  .mock .nav .dotm{ width:18px;height:18px;border-radius:6px;background:var(--coral); }
+  .mini-btn{ font-family:var(--font-display); font-weight:700; border-radius:999px; padding:7px 14px; font-size:12px; display:inline-block; white-space:nowrap; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="bit.js"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel">
+const bit = (s,o)=>({dangerouslySetInnerHTML:{__html:bitSVG(s,o||{})}});
+
+/* ---- amostra de script para estilos de blocos ---- */
+function SampleScript(){
+  return (
+    <div className="vstack">
+      <div className="vblk hat" style={{background:'#f4b740'}}>quando <span>⚑</span> for clicada</div>
+      <div className="vblk" style={{background:'#8b5cf6'}}>diga <span className="v">Oi!</span></div>
+      <div className="cblk">
+        <div className="vblk vc-top" style={{background:'#ef6f5c'}}>repita <span className="v">4</span> vezes</div>
+        <div className="vc-wrap">
+          <div className="vc-spine" style={{background:'#ef6f5c'}}></div>
+          <div className="vc-mouth">
+            <div className="vstack">
+              <div className="vblk" style={{background:'#3a86d9'}}>mover <span className="v">60</span> passos</div>
+              <div className="vblk" style={{background:'#3a86d9'}}>girar ↻ <span className="v">90</span> graus</div>
+            </div>
+          </div>
+        </div>
+        <div className="vc-bottom" style={{background:'#ef6f5c'}}></div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- mocks de página inicial ---- */
+function HeroSplit(){
+  return <div className="mock" style={{background:'#fbecdd'}}>
+    <div className="nav"><span className="dotm"></span>Mega<span style={{color:'var(--coral)'}}>Bloks</span></div>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,padding:'22px 18px',alignItems:'center'}}>
+      <div>
+        <div style={{fontFamily:'var(--font-display)',fontWeight:800,fontSize:26,lineHeight:1.05,color:'var(--ink)'}}>Crie com <span style={{color:'var(--coral)'}}>blocos</span></div>
+        <div style={{fontWeight:700,color:'var(--ink-soft)',fontSize:13,margin:'8px 0 14px'}}>Arraste, encaixe, jogue.</div>
+        <span className="mini-btn" style={{background:'var(--coral)',color:'#fff'}}>Comece a criar</span>
+      </div>
+      <div style={{background:'#fff',borderRadius:18,border:'2px solid var(--paper-edge)',padding:10,display:'grid',placeItems:'center',aspectRatio:'4/3'}}>
+        <div style={{width:74}} {...bit(74,{wave:true})} />
+      </div>
+    </div>
+  </div>;
+}
+function HeroCentered(){
+  return <div className="mock" style={{background:'linear-gradient(180deg,#eafaf4,#fef3d6)'}}>
+    <div className="nav" style={{background:'transparent',borderBottom:'none',justifyContent:'center'}}><span className="dotm"></span>Mega<span style={{color:'var(--coral)'}}>Bloks</span></div>
+    <div style={{textAlign:'center',padding:'8px 18px'}}>
+      <div style={{width:84,margin:'0 auto'}} {...bit(84,{wave:true})} />
+      <div style={{fontFamily:'var(--font-display)',fontWeight:800,fontSize:28,lineHeight:1.02,color:'var(--ink)',marginTop:6}}>Programar é<br/>brincar 🎮</div>
+      <div style={{display:'flex',gap:8,justifyContent:'center',marginTop:14}}>
+        <span className="mini-btn" style={{background:'var(--coral)',color:'#fff'}}>Comece a criar</span>
+        <span className="mini-btn" style={{background:'var(--yellow)',color:'var(--ink)'}}>Tutorial</span>
+      </div>
+    </div>
+  </div>;
+}
+function HeroImersivo(){
+  return <div className="mock" style={{background:'#34303f',position:'relative'}}>
+    <div style={{position:'absolute',top:30,left:20,width:40,height:24,borderRadius:7,background:'#f4b740',transform:'rotate(-12deg)'}}></div>
+    <div style={{position:'absolute',top:70,right:30,width:50,height:24,borderRadius:7,background:'#3a86d9',transform:'rotate(10deg)'}}></div>
+    <div style={{position:'absolute',bottom:40,left:40,width:46,height:24,borderRadius:7,background:'#2fa39c',transform:'rotate(8deg)'}}></div>
+    <div style={{padding:'30px 22px',position:'relative'}}>
+      <div style={{fontFamily:'var(--font-display)',fontWeight:800,fontSize:34,lineHeight:.98,color:'#fff'}}>BLOCO<br/>A BLOCO</div>
+      <div style={{fontWeight:700,color:'#cfc8d6',fontSize:13,margin:'10px 0 16px'}}>O universo do pensamento computacional.</div>
+      <span className="mini-btn" style={{background:'#f4b740',color:'var(--ink)'}}>▶ Entrar</span>
+      <div style={{position:'absolute',right:16,bottom:-6,width:70}} {...bit(70)} />
+    </div>
+  </div>;
+}
+
+function App(){
+  return (
+    <DesignCanvas>
+      <DCSection id="hero" title="Página inicial — variações do hero" subtitle="Três direções para a primeira tela. Misture e combine.">
+        <DCArtboard id="h1" label="A · Dividido (atual)" width={360} height={300}><HeroSplit/></DCArtboard>
+        <DCArtboard id="h2" label="B · Centralizado" width={360} height={300}><HeroCentered/></DCArtboard>
+        <DCArtboard id="h3" label="C · Imersivo escuro" width={360} height={300}><HeroImersivo/></DCArtboard>
+      </DCSection>
+      <DCSection id="blocos" title="Estilo dos blocos" subtitle="O mesmo script em três formatos — também ajustável nos Tweaks do editor.">
+        <DCArtboard id="b1" label="Clássico (encaixe)" width={300} height={250}>
+          <div className="classico" style={{padding:20,height:'100%',background:'#fcf6ef',display:'grid',placeItems:'center'}}><SampleScript/></div>
+        </DCArtboard>
+        <DCArtboard id="b2" label="Arredondado (fofo)" width={300} height={250}>
+          <div className="arredondado" style={{padding:20,height:'100%',background:'#f0f7f2',display:'grid',placeItems:'center'}}><SampleScript/></div>
+        </DCArtboard>
+        <DCArtboard id="b3" label="Chanfrado (técnico)" width={300} height={250}>
+          <div className="chanfrado" style={{padding:20,height:'100%',background:'#eef4fb',display:'grid',placeItems:'center'}}><SampleScript/></div>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

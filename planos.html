@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Planos de aula</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:16px; padding:13px 26px; background:var(--paper); border-bottom:2px solid var(--paper-edge); flex-wrap:wrap; }
+  .topbar nav{ display:flex; gap:2px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--ink-soft); padding:8px 13px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); } .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .wrap{ max-width:1000px; margin:0 auto; padding:26px; }
+  .head{ display:flex; align-items:flex-end; gap:14px; margin:4px 2px 8px; }
+  .head h1{ font-size:30px; } .head .chip{ background:#eef4fb;color:#2a66ab;font-family:var(--font-display);font-weight:700;font-size:12.5px;padding:5px 13px;border-radius:999px;border:1.5px solid #d4e3f7; }
+  .sub{ font-weight:700; color:var(--ink-soft); margin:0 2px 20px; }
+  .plan{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); box-shadow:var(--shadow-sm); margin-bottom:16px; overflow:hidden; }
+  .plan-head{ display:flex; align-items:center; gap:14px; padding:16px 20px; color:#fff; cursor:pointer; }
+  .plan-head .ic{ width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px;flex:0 0 auto; }
+  .plan-head h3{ font-size:20px; } .plan-head p{ margin:2px 0 0; font-weight:700; opacity:.92; font-size:13px; }
+  .plan-head .codes{ margin-left:auto; display:flex; gap:5px; }
+  .plan-head .codes span{ background:rgba(255,255,255,.25); font-family:var(--font-display); font-weight:700; font-size:10.5px; padding:2px 7px; border-radius:6px; }
+  .plan-body{ padding:18px 22px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .blk h5{ font-family:var(--font-display); font-size:14px; margin:0 0 8px; display:flex; align-items:center; gap:7px; }
+  .blk ul{ margin:0; padding-left:18px; } .blk li{ font-weight:600; color:var(--ink-soft); font-size:13.5px; line-height:1.55; }
+  .blk .dur{ font-weight:700; color:var(--ink); }
+  .actions{ display:flex; gap:10px; padding:0 22px 18px; }
+  @media(max-width:760px){ .plan-body{ grid-template-columns:1fr; } }
+  @media print{ .topbar,.actions,.mb-cfg-btn,.mb-cfg-panel{ display:none!important; } .plan-body{ display:block; } .plan{ break-inside:avoid; } }
+</style>
+</head>
+<body data-auth="professor">
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html">Trilhas</a>
+    <a href="professor.html">Painel</a>
+    <a href="planos.html" class="active">Planos de aula</a>
+    <a href="sobre.html">Sobre</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="head"><h1>Planos de aula</h1><span class="chip">✓ Alinhados à BNCC Computação</span></div>
+  <p class="sub">Sugestões de aula por trilha, prontas para usar e imprimir.</p>
+  <div id="plans"></div>
+</div>
+
+<script src="bit.js"></script>
+<script src="challenges-data.js"></script>
+<script>
+const D=window.MBData;
+// conteúdo pedagógico por trilha (núcleo de Pensamento Computacional)
+const planos = {
+  t1: { obj:['Compreender que algoritmos são sequências ordenadas de passos.','Decompor um trajeto em instruções simples.'],
+        ativ:['Aquecimento sem computador: alunos dão "comandos" a um colega-robô (5 min).','No MegaBloks, resolver os desafios 1 a 5 da trilha Sequências (20 min).','Discussão: por que a ORDEM dos blocos importa? (10 min).'],
+        aval:['Conclusão dos desafios e nº de estrelas.','Participação na atividade desplugada.'], mat:['Computador/tablet com navegador','Fita no chão para o "robô humano"'] },
+  t2: { obj:['Reconhecer padrões que se repetem.','Usar laços (repita) para encurtar soluções.'],
+        ativ:['Mostrar uma solução longa e perguntar: dá para repetir? (5 min).','Resolver desafios da trilha Repetição usando "repita" (25 min).','Comparar nº de blocos com e sem laço (10 min).'],
+        aval:['Uso correto do bloco repita.','Redução do nº de blocos (eficiência).'], mat:['Computador/tablet','Quadro para comparar soluções'] },
+  t3: { obj:['Tomar decisões com "se… então".','Associar verdadeiro/falso a condições e sensores.'],
+        ativ:['Jogo de "se chover, então levo guarda-chuva" (5 min).','Resolver desafios de Decisões & Sensores (25 min).','Explorar operadores e, ou, não (10 min).'],
+        aval:['Uso de condicionais e sensores.','Explicação oral de uma condição.'], mat:['Computador/tablet'] },
+  t4: { obj:['Relacionar comandos a sensores e atuadores de robótica.','Combinar repetição, decisão e sensores.'],
+        ativ:['Conversa sobre robôs do dia a dia (5 min).','Resolver desafios de Robótica & Poderes (25 min).','Desafio extra: resolver com menos blocos (10 min).'],
+        aval:['Uso de sensores/atuadores.','Resolução de problema completo.'], mat:['Computador/tablet','(Opcional) kit de robótica'] },
+};
+document.getElementById('plans').innerHTML=D.trilhas.map(tr=>{
+  const p=planos[tr.id]; if(!p) return '';
+  return `<div class="plan"><div class="plan-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+    <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.desafios.length} desafios · ~45 min</p></div>
+    <div class="codes">${tr.bncc.map(c=>`<span>${c}</span>`).join('')}</div></div>
+    <div class="plan-body">
+      <div class="blk"><h5>🎯 Objetivos</h5><ul>${p.obj.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="blk"><h5>🧩 Atividades <span class="dur"></span></h5><ul>${p.ativ.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="blk"><h5>✅ Avaliação</h5><ul>${p.aval.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="blk"><h5>🎒 Materiais</h5><ul>${p.mat.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" onclick="window.print()">🖨️ Imprimir este plano</button>
+      <a class="btn btn-coral" href="challenge.html?c=${tr.desafios[0].id}">Abrir 1º desafio →</a></div>
+  </div>`;
+}).join('');
+</script>
+</body>
+</html>

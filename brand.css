@@ -1,0 +1,242 @@
+/* ===========================================================
+   MegaBloks — Sistema de marca
+   Pensamento computacional em blocos · 6–12 anos · pt-BR
+   Estética: creme quente, coral, teal, amarelo. Cantos
+   arredondados, acolhedor, "feito à mão" mas limpo.
+   =========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap');
+
+:root{
+  /* --- superfícies / tinta --- */
+  --cream:        #fdf4ea;   /* fundo principal */
+  --cream-2:      #fbecdd;   /* fundo alternado / faixas */
+  --paper:        #fffdfa;   /* cartões */
+  --paper-edge:   #f0e2d2;   /* borda suave de cartão */
+  --ink:          #34303f;   /* texto principal (quase preto quente) */
+  --ink-soft:     #6f6878;   /* texto secundário */
+  --ink-faint:    #a59ea8;   /* legendas / placeholder */
+
+  /* --- marca --- */
+  --coral:        #ef6f5c;
+  --coral-dark:   #d8543f;
+  --teal:         #2fa39c;
+  --teal-dark:    #1f827c;
+  --yellow:       #f4b740;
+  --yellow-dark:  #dd9c1f;
+
+  /* --- categorias de blocos (paleta própria, harmônica) --- */
+  --c-movimento:  #3a86d9;
+  --c-aparencia:  #8b5cf6;
+  --c-som:        #e85aa0;
+  --c-eventos:    #f4b740;
+  --c-controle:   #ef6f5c;
+  --c-sensores:   #2fa39c;
+  --c-operadores: #4caf7d;
+  --c-variaveis:  #e8843a;
+  --c-meusblocos: #d2477e;
+
+  /* --- raios / sombras --- */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --shadow-sm: 0 2px 0 rgba(52,48,63,.08), 0 4px 12px rgba(52,48,63,.06);
+  --shadow-md: 0 4px 0 rgba(52,48,63,.10), 0 10px 24px rgba(52,48,63,.10);
+  --shadow-pop: 0 6px 0 rgba(52,48,63,.14), 0 16px 32px rgba(52,48,63,.14);
+
+  /* --- tipografia --- */
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin:0;
+  padding:0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,h2,h3,h4,h5{
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 0;
+  letter-spacing: -.01em;
+}
+
+a{ color: inherit; text-decoration: none; }
+
+/* utilidades de foco acessível (crianças usam teclado/touch) */
+:focus-visible{
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- Botões ---------- */
+.btn{
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  line-height: 1;
+}
+.btn:active{ transform: translateY(2px); }
+
+.btn-coral{
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--coral-dark);
+}
+.btn-coral:hover{ filter: brightness(1.04); }
+.btn-coral:active{ box-shadow: 0 2px 0 var(--coral-dark); }
+
+.btn-teal{
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--teal-dark);
+}
+.btn-teal:active{ box-shadow: 0 2px 0 var(--teal-dark); }
+
+.btn-yellow{
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--yellow-dark);
+}
+.btn-yellow:active{ box-shadow: 0 2px 0 var(--yellow-dark); }
+
+.btn-ghost{
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper-edge);
+}
+.btn-ghost:hover{ background: #fff; }
+
+/* ---------- Logo (wordmark original) ---------- */
+.mb-logo{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  user-select: none;
+}
+.mb-logo .mark{
+  width: 40px; height: 37px;
+  border-radius: 13px 13px 14px 14px;
+  background: var(--coral);
+  position: relative;
+  box-shadow: 0 3px 0 var(--coral-dark);
+  flex: 0 0 auto;
+  margin-top: 6px;
+}
+/* antena do robô (haste teal + bolinha amarela) */
+.mb-logo .mark::before{
+  content:"";
+  position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  width:4px; height:9px; border-radius:3px; background: var(--teal);
+}
+.mb-logo .mark::after{
+  content:"";
+  position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+  width:9px; height:9px; border-radius:50%; background: var(--yellow);
+  box-shadow: 0 2px 0 var(--yellow-dark);
+}
+/* visor escuro com dois olhos */
+.mb-logo .mark span{
+  position:absolute; left:50%; top:54%; transform:translate(-50%,-50%);
+  width:26px; height:13px; border-radius:6px; background:#34303f;
+}
+.mb-logo .mark span::before,
+.mb-logo .mark span::after{
+  content:""; position:absolute; top:50%; transform:translateY(-50%);
+  width:5px; height:5px; border-radius:50%; background:#fdf4ea;
+}
+.mb-logo .mark span::before{ left:5px; }
+.mb-logo .mark span::after{ right:5px; }
+.mb-logo .word{ font-size: 24px; color: var(--ink); }
+.mb-logo .word b{ color: var(--coral); font-weight:800; }
+
+/* ---------- Cartão genérico ---------- */
+.card{
+  background: var(--paper);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--paper-edge);
+}
+
+/* scrollbars suaves */
+*::-webkit-scrollbar{ width:12px; height:12px; }
+*::-webkit-scrollbar-thumb{ background:#e3d4c4; border-radius:999px; border:3px solid transparent; background-clip:padding-box; }
+*::-webkit-scrollbar-track{ background:transparent; }
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+/* ---------- Chip de usuário / logout ---------- */
+.auth-chip{ display:flex; align-items:center; gap:10px; }
+.auth-chip .who{ display:flex; flex-direction:column; line-height:1.1; text-align:right; }
+.auth-chip .who b{ font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--ink); }
+.auth-chip .who small{ font-weight:700; font-size:11px; color:var(--ink-faint); }
+.auth-chip .logout{ width:38px; height:38px; border-radius:11px; border:2px solid var(--paper-edge); background:var(--paper); color:var(--ink-soft); font-size:18px; cursor:pointer; }
+.auth-chip .logout:hover{ background:#fdecea; color:var(--coral); border-color:var(--coral); }
+
+/* ---------- Tooltip / hint (passe o mouse) ---------- */
+.tip{ position:relative; }
+.tip:hover{ z-index:90; }
+.tip::after{
+  content:attr(data-tip);
+  position:absolute; top:calc(100% + 9px); left:50%;
+  transform:translateX(-50%) translateY(5px);
+  width:248px; max-width:80vw; white-space:normal; text-align:left;
+  background:var(--ink); color:#fff; font-family:var(--font-body); font-weight:600; font-size:12.5px; line-height:1.4;
+  padding:10px 13px; border-radius:12px; box-shadow:0 10px 26px rgba(52,48,63,.28);
+  opacity:0; pointer-events:none; transition:opacity .14s ease, transform .14s ease; z-index:91;
+}
+.tip::before{
+  content:""; position:absolute; top:calc(100% + 3px); left:50%; transform:translateX(-50%);
+  border:6px solid transparent; border-bottom-color:var(--ink);
+  opacity:0; transition:opacity .14s ease; z-index:91;
+}
+.tip:hover::after{ opacity:1; transform:translateX(-50%) translateY(0); }
+.tip:hover::before{ opacity:1; }
+/* variante ancorada à direita (para tags próximas da borda) */
+.tip.tip-right::after{ left:auto; right:0; transform:translateY(5px); }
+.tip.tip-right::before{ left:auto; right:14px; transform:none; }
+.tip.tip-right:hover::after{ transform:translateY(0); }
+
+/* ---------- Configurações & acessibilidade ---------- */
+.mb-cfg-btn{ position:fixed; left:18px; bottom:18px; z-index:300; width:50px; height:50px; border-radius:50%; border:2px solid var(--paper-edge); background:var(--paper); color:var(--ink); font-size:22px; cursor:pointer; box-shadow:var(--shadow-md); }
+.mb-cfg-btn:hover{ background:#fff; }
+.mb-cfg-panel{ position:fixed; left:18px; bottom:78px; z-index:300; width:250px; background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); box-shadow:var(--shadow-pop); padding:16px 18px; display:none; }
+.mb-cfg-panel.open{ display:block; }
+.mb-cfg-panel h4{ font-size:15px; margin:0 0 8px; }
+.mb-cfg-row{ display:flex; align-items:center; justify-content:space-between; padding:7px 0; font-family:var(--font-body); font-weight:700; font-size:14px; color:var(--ink); cursor:pointer; }
+.mb-cfg-row input{ width:20px; height:20px; accent-color:var(--coral); cursor:pointer; }
+.mb-cfg-lang{ display:flex; gap:8px; }
+.mb-cfg-lang button{ flex:1; font-family:var(--font-display); font-weight:700; font-size:13px; padding:8px; border-radius:10px; border:2px solid var(--paper-edge); background:var(--cream); cursor:pointer; color:var(--ink); }
+.mb-cfg-lang button.on{ border-color:var(--coral); background:#fff; color:var(--coral-dark); }
+.mb-cfg-note{ font-weight:700; font-size:11px; color:var(--ink-faint); margin:8px 0 0; }
+
+/* alto contraste */
+html.mb-hc{ --ink:#000; --ink-soft:#1c1a22; --paper-edge:#000; }
+html.mb-hc body{ background:#fff; }
+html.mb-hc .card, html.mb-hc .trilha, html.mb-hc .eixo{ border-color:#000 !important; }
+/* texto maior */
+html.mb-bigtext body{ font-size:18px; }
+html.mb-bigtext .label, html.mb-bigtext .eixo p, html.mb-bigtext .trilha-head p{ font-size:1.05em; }
+/* reduzir animações */
+html.mb-noanim *{ animation:none !important; transition:none !important; }
+

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Plataforma de desafios de Pensamento Computacional</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:20px; padding:13px 28px; background:var(--paper); border-bottom:2px solid var(--paper-edge); }
+  .topbar nav{ display:flex; gap:4px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:16px; color:var(--ink-soft); padding:8px 14px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); color:var(--ink); }
+  .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .topbar .right{ margin-left:auto; display:flex; gap:10px; align-items:center; }
+
+  /* hero */
+  .hero{ position:relative; overflow:hidden; background:radial-gradient(120% 130% at 100% 0%, #fbe2cf 0%, transparent 55%), var(--cream-2); padding:40px 28px 48px; }
+  .hero-in{ max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.1fr .9fr; gap:30px; align-items:center; }
+  .bncc-banner{ display:inline-flex; align-items:center; gap:8px; white-space:nowrap; flex-wrap:nowrap; background:#fff; border:2px solid var(--paper-edge); border-radius:999px; padding:7px 16px 7px 8px; font-family:var(--font-display); font-weight:700; font-size:13.5px; color:var(--ink); box-shadow:var(--shadow-sm); margin-bottom:18px; }
+  .bncc-banner .seal{ width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3a86d9,#2fa39c);color:#fff;display:grid;place-items:center;font-size:14px; }
+  .hero h1{ font-size:40px; line-height:1.08; color:var(--ink); }
+  .hero h1 .hl{ color:var(--coral); }
+  .hero p.sub{ font-size:19px; font-weight:600; color:var(--ink-soft); margin:18px 0 26px; max-width:34ch; line-height:1.4; }
+  .hero-cta{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .stat-row{ display:flex; gap:24px; margin-top:26px; }
+  .stat b{ font-family:var(--font-display); font-size:30px; color:var(--ink); display:block; line-height:1; }
+  .stat span{ font-weight:700; color:var(--ink-soft); font-size:13px; }
+  .hero-bit{ position:relative; display:grid; place-items:center; }
+  .play-card{ position:relative; width:100%; background:var(--paper); border-radius:var(--r-xl); border:2px solid var(--paper-edge); box-shadow:var(--shadow-pop); padding:18px; aspect-ratio:4/3; display:grid; place-items:center; overflow:hidden; }
+  .play-card .scene{ position:absolute; inset:14px; border-radius:var(--r-lg); background:linear-gradient(180deg,#dff3f1 0%,#eafaf4 60%,#fef3d6 100%); overflow:hidden; }
+  .play-card .ground{ position:absolute; left:0; right:0; bottom:0; height:34%; background:#bfe8c9; border-top:4px dashed #8fd6a6; }
+  .bit-float{ position:absolute; left:50%; bottom:30%; transform:translateX(-50%); animation:bob 2.4s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateX(-50%) translateY(0) } 50%{ transform:translateX(-50%) translateY(-12px) } }
+  .speech{ position:absolute; left:60%; bottom:56%; background:#fff; border:2px solid var(--paper-edge); border-radius:14px; padding:8px 13px; font-family:var(--font-display); font-weight:700; color:var(--ink); font-size:15px; box-shadow:var(--shadow-sm); }
+  .speech::after{ content:""; position:absolute; left:16px; bottom:-9px; width:14px; height:14px; background:#fff; border-right:2px solid var(--paper-edge); border-bottom:2px solid var(--paper-edge); transform:rotate(45deg); }
+
+  main{ max-width:1180px; margin:0 auto; padding:8px 28px 40px; }
+
+  /* eixos bncc — carrossel */
+  .eixos-carousel{ position:relative; margin:30px 0 10px; padding:0 56px; }
+  .eixos{ display:flex; gap:16px; overflow-x:auto; overflow-y:hidden; padding:8px 2px 18px; scrollbar-width:none; -ms-overflow-style:none; }
+  .eixos::-webkit-scrollbar{ display:none; }
+  .eixo{ flex:0 0 calc((100% - 32px)/3); background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:18px 20px; box-shadow:var(--shadow-sm); border-top:5px solid var(--ec); cursor:pointer; transition:transform .12s, box-shadow .12s; }
+  .eixo:hover{ transform:translateY(-3px); box-shadow:var(--shadow-md); }
+  .eixo.active{ box-shadow: inset 0 0 0 3px var(--ec), var(--shadow-md); border-color: var(--ec); border-top-width: 2px; }
+  .eixo:focus-visible{ outline:3px solid var(--ec); outline-offset:2px; }
+  .eixo h4{ font-size:17px; display:flex; align-items:center; gap:9px; }
+  .eixo .tag{ width:12px;height:12px;border-radius:4px; background:var(--ec); }
+  .eixo p{ font-weight:600; color:var(--ink-soft); font-size:13.5px; margin:7px 0 0; line-height:1.4; }
+  .eixo .foco{ display:inline-block; margin-top:9px; font-family:var(--font-display); font-weight:700; font-size:11px; color:#fff; background:var(--ec); padding:3px 10px; border-radius:999px; }
+
+  .sec-head{ display:flex; align-items:center; gap:12px; margin:34px 2px 16px; }
+  .sec-head h2{ font-size:28px; }
+  .sec-head .pill{ font-family:var(--font-display); font-weight:700; background:var(--paper); border:2px solid var(--paper-edge); padding:5px 13px; border-radius:999px; font-size:13px; color:var(--ink-soft); }
+
+  /* trilha card */
+  .trilha{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-xl); box-shadow:var(--shadow-sm); margin-bottom:18px; overflow:hidden; }
+  .trilha-head{ display:flex; align-items:center; gap:16px; padding:18px 22px; color:#fff; position:relative; }
+  .trilha-head .ic{ width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:26px; flex:0 0 auto; }
+  .trilha-head h3{ font-size:23px; }
+  .trilha-head p{ margin:3px 0 0; font-weight:700; opacity:.92; font-size:14px; max-width:60ch; }
+  .trilha-head .prog{ margin-left:auto; text-align:right; flex:0 0 auto; }
+  .trilha-head .prog .bar{ width:150px;height:10px;border-radius:999px;background:rgba(255,255,255,.3);overflow:hidden;margin-top:6px; }
+  .trilha-head .prog .bar i{ display:block;height:100%;background:#fff;border-radius:999px; }
+  .trilha-head .bncc-codes{ display:flex; gap:5px; margin-top:4px; justify-content:flex-end; }
+  .trilha-head .bncc-codes span{ background:rgba(255,255,255,.25); font-family:var(--font-display); font-weight:700; font-size:10.5px; padding:2px 7px; border-radius:6px; }
+  /* mapa de desafios */
+  .path{ display:flex; align-items:flex-start; justify-content:center; gap:0; padding:20px 22px; flex-wrap:nowrap; }
+  .node{ display:flex; align-items:flex-start; flex:0 0 auto; }
+  .node .dot{ width:56px;height:56px;border-radius:17px; display:grid; place-items:center; cursor:pointer; position:relative; border:3px solid transparent; transition:transform .12s; background:var(--cream-2); flex:0 0 auto; }
+  .node .dot:hover{ transform:translateY(-3px); }
+  .node .dot.locked{ cursor:not-allowed; opacity:.55; }
+  .node .dot .num{ font-family:var(--font-display); font-weight:800; font-size:18px; color:#fff; }
+  .node .dot .stars{ position:absolute; bottom:-9px; left:50%; transform:translateX(-50%); display:flex; gap:1px; background:#fff; border-radius:999px; padding:2px 4px; box-shadow:var(--shadow-sm); }
+  .node .label{ font-family:var(--font-display); font-weight:700; font-size:12.5px; color:var(--ink-soft); text-align:center; width:80px; margin-top:13px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .node-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .connector{ width:26px; height:4px; border-radius:2px; background:var(--paper-edge); margin:28px 0 0; align-self:flex-start; flex:0 0 26px; }
+
+  /* poderes */
+  .powers{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .power{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-md); padding:16px 14px; box-shadow:var(--shadow-sm); text-align:center; }
+  .power .pic{ font-size:34px; }
+  .power h5{ font-size:14px; margin:8px 0 4px; }
+  .power p{ font-weight:600; color:var(--ink-soft); font-size:12px; margin:0; line-height:1.35; }
+  .power .badge{ display:inline-block; margin-top:8px; font-family:var(--font-display); font-weight:700; font-size:10px; padding:2px 9px; border-radius:999px; color:#fff; }
+
+  /* rodapé: usa logo, links, Bit e cores da marca, mas com cara de rodapé */
+  footer.footbar{ margin-top:10px; background:var(--paper); border-top:2px solid var(--paper-edge); position:relative; }
+  footer.footbar .accent{ height:5px; background:var(--coral); }
+  .foot-main{ max-width:1180px; margin:0 auto; padding:30px 28px 8px; display:grid; grid-template-columns:1.4fr 1fr 1fr auto; gap:28px; align-items:start; }
+  .foot-brand .mb-logo{ margin-bottom:10px; }
+  .foot-brand p{ font-weight:600; color:var(--ink-soft); font-size:13.5px; line-height:1.45; max-width:34ch; margin:0; }
+  .foot-brand .bit-mini{ width:54px; margin-top:8px; }
+  .foot-col h5{ font-family:var(--font-display); font-weight:800; font-size:13px; color:var(--ink); text-transform:uppercase; letter-spacing:.04em; margin:2px 0 10px; }
+  .foot-col a{ display:block; font-family:var(--font-body); font-weight:700; font-size:14px; color:var(--ink-soft); padding:5px 0; border-radius:6px; transition:color .12s; cursor:pointer; }
+  .foot-col a:hover{ color:var(--coral); }
+  .foot-seal-card{ display:flex; align-items:center; gap:10px; background:var(--cream); border:2px solid var(--paper-edge); border-radius:var(--r-md); padding:11px 14px; max-width:210px; }
+  .foot-seal-card .seal{ width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3a86d9,#2fa39c);color:#fff;display:grid;place-items:center;font-size:16px;flex:0 0 auto; }
+  .foot-seal-card span{ font-family:var(--font-display); font-weight:700; font-size:12px; color:var(--ink); line-height:1.25; }
+  .foot-bottom{ max-width:1180px; margin:0 auto; padding:14px 28px 20px; border-top:1.5px solid var(--paper-edge); margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .foot-bottom .cc{ font-weight:700; color:var(--ink-faint); font-size:13px; }
+  .foot-bottom .tag{ font-family:var(--font-display); font-weight:700; color:var(--ink-faint); font-size:13px; display:flex; align-items:center; gap:7px; }
+  .foot-dots{ display:flex; gap:6px; }
+  .foot-dots i{ width:10px;height:10px;border-radius:50%; display:inline-block; }
+  .car-arrow{ position:absolute; top:50%; transform:translateY(-50%); z-index:6; width:46px; height:46px; border-radius:50%; border:2px solid var(--paper-edge); background:var(--paper); box-shadow:var(--shadow-md); cursor:pointer; font-family:var(--font-display); font-weight:800; font-size:24px; color:var(--ink); display:grid; place-items:center; transition:opacity .15s, background .12s, transform .1s; }
+  .car-arrow:hover{ background:#fff; }
+  .car-arrow:active{ transform:translateY(-50%) scale(.92); }
+  .car-arrow.left{ left:8px; } .car-arrow.right{ right:8px; }
+  .car-arrow:disabled{ opacity:.4; cursor:default; }
+
+  /* overlay da intro (animação do Bit) */
+  .intro-overlay{ position:fixed; inset:0; z-index:200; background:rgba(42,39,51,.72); backdrop-filter:blur(4px); display:none; place-items:center; padding:24px; }
+  .intro-overlay.open{ display:grid; }
+  .intro-box{ position:relative; width:min(1000px,96vw); aspect-ratio:16/9; border-radius:20px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  .intro-box iframe{ width:100%; height:100%; border:none; display:block; }
+  .intro-close{ position:absolute; top:12px; right:14px; z-index:5; width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,.92); color:var(--ink); font-size:20px; cursor:pointer; box-shadow:var(--shadow-md); }
+  .intro-close:hover{ background:#fff; }
+
+  @media(max-width:900px){ .hero-in{grid-template-columns:1fr;} .powers{grid-template-columns:1fr 1fr;} .topbar nav{display:none;} .foot-main{ grid-template-columns:1fr 1fr; } }
+  @media(max-width:700px){ .eixo{ flex:0 0 100%; } }
+  @media(max-width:560px){ .foot-main{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html" class="active">Trilhas</a>
+    <a href="conquistas.html">Conquistas</a>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="sobre.html">Sobre</a>
+    <a href="planos.html" class="prof-only">Planos de aula</a>
+    <a href="professor.html" class="prof-only">Painel do professor</a>
+  </nav>
+  <div class="right">
+    <a href="perfil.html" class="btn btn-ghost auth-only" style="font-size:15px;padding:10px 16px;">Meu progresso</a>
+    <a href="login.html" class="btn btn-ghost guest-only" style="font-size:15px;padding:10px 16px;">Entrar</a>
+    <a id="continueBtn" href="#" class="btn btn-coral" style="font-size:15px;padding:10px 20px;">Continuar ▶</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Aprenda <span class="hl">pensamento computacional</span> resolvendo desafios</h1>
+      <p class="sub">Programe o robô Bit em blocos, supere desafios em trilhas e desbloqueie poderes de robótica.</p>
+      <div class="hero-cta">
+        <a id="heroStart" href="#" class="btn btn-coral" style="font-size:19px;padding:15px 28px;">▶ Começar a resolver</a>
+        <button id="introBtn" class="btn btn-ghost" style="font-size:18px;padding:15px 24px;cursor:pointer;">🎬 Conheça o Bit</button>
+        <a href="professor.html" class="btn btn-ghost prof-only" style="font-size:18px;padding:15px 24px;">Painel do professor</a>
+      </div>
+      <div class="stat-row" id="statRow"></div>
+    </div>
+    <div class="hero-bit">
+      <div class="play-card">
+        <div class="scene">
+          <div class="ground"></div>
+          <div class="speech">Olá! Eu sou o Bit 👋</div>
+          <div class="bit-float" id="heroBit"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="eixos-carousel">
+    <button class="car-arrow left" id="carPrev" aria-label="Ver anterior">‹</button>
+    <div class="eixos" id="eixos"></div>
+    <button class="car-arrow right" id="carNext" aria-label="Ver próximo">›</button>
+  </div>
+
+  <div class="sec-head"><h2 id="trilhasTitle">Trilhas de aprendizagem</h2><span class="pill" id="trilhasPill">Pensamento Computacional</span></div>
+  <div id="trilhas"></div>
+</main>
+
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-box">
+    <button class="intro-close" id="introClose" aria-label="Fechar">✕</button>
+    <iframe id="introFrame" title="Bit explica o MegaBloks"></iframe>
+  </div>
+</div>
+
+<footer class="footbar">
+  <div class="accent"></div>
+  <div class="foot-main">
+    <div class="foot-brand">
+      <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+      <p>Plataforma de desafios para aprender pensamento computacional brincando com o robô Bit.</p>
+    </div>
+    <div class="foot-col">
+      <h5>Explorar</h5>
+      <a onclick="selectEixo('pc');window.scrollTo({top:0,behavior:'smooth'})">Pensamento Computacional</a>
+      <a onclick="selectEixo('md');window.scrollTo({top:0,behavior:'smooth'})">Mundo Digital</a>
+      <a href="conquistas.html">Conquistas</a>
+      <a href="ajuda.html">Ajuda</a>
+      <a href="sobre.html">Sobre &amp; BNCC</a>
+    </div>
+    <div class="foot-col">
+      <h5>Conta</h5>
+      <a href="perfil.html" class="auth-only">Meu progresso</a>
+      <a href="login.html" class="guest-only">Entrar</a>
+      <a href="planos.html" class="prof-only">Planos de aula</a>
+      <a href="professor.html" class="prof-only">Painel do professor</a>
+    </div>
+    <div class="foot-seal-card">
+      <span class="seal">✓</span>
+      <span>Alinhada às diretrizes da<br><b>BNCC Computação</b></span>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span class="cc">© 2026 MegaBloks · feito para a sala de aula 🇧🇷</span>
+    <span class="tag">
+      <span class="foot-dots"><i style="background:#3a86d9"></i><i style="background:#2fa39c"></i><i style="background:#f4b740"></i><i style="background:#ef6f5c"></i></span>
+      Ensino Fundamental
+    </span>
+  </div>
+</footer>
+
+<script src="bit.js"></script>
+<script src="challenges-data.js"></script>
+<script src="mundo-data.js"></script>
+<script src="progress.js"></script>
+<script>
+const D=window.MBData, P=window.MBProg;
+document.getElementById('heroBit').innerHTML=bitSVG(120,{wave:true});
+
+// próximo desafio desbloqueado (continuar)
+let next=null;
+outer: for(const tr of D.trilhas){ for(const d of tr.desafios){ if(P.unlocked(d.id) && !P.get(d.id)){ next=d; break outer; } } }
+if(!next){ // tudo feito ou pega o primeiro
+  for(const tr of D.trilhas){ for(const d of tr.desafios){ if(P.unlocked(d.id)){ next=d; } } }
+}
+const nextHref = next? ('challenge.html?c='+next.id) : 'challenge.html';
+document.getElementById('continueBtn').href=nextHref;
+document.getElementById('heroStart').href=nextHref;
+
+// estatísticas
+const doneCount=D.trilhas.reduce((s,t)=>s+t.desafios.filter(d=>P.get(d.id)).length,0);
+const totalCount=D.trilhas.reduce((s,t)=>s+t.desafios.length,0);
+document.getElementById('statRow').innerHTML=`
+  <div class="stat"><b>${doneCount}/${totalCount}</b><span>desafios</span></div>
+  <div class="stat"><b>${P.totalStars()}</b><span>estrelas</span></div>
+  <div class="stat"><b>${D.trilhas.length}</b><span>trilhas</span></div>`;
+
+// eixos BNCC clicáveis (trocam o conjunto de trilhas mostrado)
+const MM = window.MBMundo;
+const focoTxt = { pc: 'Programação em blocos', md: 'Em breve', cd: 'Em breve', tx: 'Outras disciplinas' };
+document.getElementById('eixos').innerHTML=D.eixos.map((e,i)=>`
+  <div class="eixo${i===0?' active':''}" data-eixo="${e.id}" role="button" tabindex="0" style="--ec:${e.cor}">
+    <h4><span class="tag"></span>${e.nome}</h4>
+    <p>${e.desc}</p>
+    <span class="foco"${e.id==='cd'?' style="background:var(--paper-edge);color:var(--ink-soft)"':''}>${focoTxt[e.id]}</span>
+  </div>`).join('') + `
+  <div class="eixo" data-eixo="tx" role="button" tabindex="0" style="--ec:#d2477e">
+    <h4><span class="tag"></span>Transversal</h4>
+    <p>Computação ligada às matérias do Ensino Fundamental.</p>
+    <span class="foco" style="background:var(--paper-edge);color:var(--ink-soft)">Em breve</span>
+  </div>`;
+
+// estrelinhas mini
+function miniStars(n){ let s=''; for(let i=0;i<3;i++) s+=`<svg width="9" height="9" viewBox="0 0 24 24" fill="${i<n?'#f4b740':'#e7dccd'}"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.4 5.8 20.9l1.6-6.8L2.2 9.5l6.9-.6z"/></svg>`; return s; }
+
+function lockIcon(){ return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a59ea8" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'; }
+
+// ---- render de trilhas por eixo ----
+function renderPC(){
+  document.getElementById('trilhas').innerHTML=D.trilhas.map(tr=>{
+    const pr=P.trailProgress(tr.id);
+    const nodes=tr.desafios.map((d,i)=>{
+      const rec=P.get(d.id), unlocked=P.unlocked(d.id);
+      let inner, cls='dot', style=`background:${tr.cor}`;
+      if(!unlocked){ cls+=' locked'; style='background:var(--cream-2)'; inner=lockIcon(); }
+      else inner=`<span class="num">${i+1}</span>`;
+      const onclick = unlocked? `onclick="location.href='challenge.html?c=${d.id}'"`:'';
+      return `<div class="node">${i>0?'<div class="connector"></div>':''}<div class="node-wrap"><div class="${cls}" style="${style}" ${onclick}>${inner}${rec?`<span class="stars">${miniStars(rec.stars)}</span>`:''}</div><div class="label">${d.nome}</div></div></div>`;
+    }).join('');
+    return `<div class="trilha"><div class="trilha-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+      <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.resumo}</p></div>
+      <div class="prog"><div style="font-family:var(--font-display);font-weight:800;font-size:15px">${pr.done}/${pr.total} · ${pr.stars}⭐</div>
+        <div class="bncc-codes">${tr.bncc.map(c=>`<span>${c}</span>`).join('')}</div>
+        <div class="bar"><i style="width:${pr.pct}%"></i></div></div>
+    </div><div class="path">${nodes}</div></div>`;
+  }).join('');
+}
+
+function renderGames(lista){
+  document.getElementById('trilhas').innerHTML=lista.map(tr=>{
+    const pr=MM.trailProgress(tr.id);
+    const nodes=tr.jogos.map((g,i)=>{
+      const rec=P.get(g.id), unlocked=MM.unlocked(g.id);
+      let inner, cls='dot', style=`background:${tr.cor}`;
+      if(!unlocked){ cls+=' locked'; style='background:var(--cream-2)'; inner=lockIcon(); }
+      else inner=`<span class="num">${i+1}</span>`;
+      const onclick = unlocked? `onclick="location.href='mundo.html?a=${g.id}'"`:'';
+      return `<div class="node">${i>0?'<div class="connector"></div>':''}<div class="node-wrap"><div class="${cls}" style="${style}" ${onclick}>${inner}${rec?`<span class="stars">${miniStars(rec.stars)}</span>`:''}</div><div class="label">${g.nome}</div></div></div>`;
+    }).join('');
+    return `<div class="trilha"><div class="trilha-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+      <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.resumo}</p></div>
+      <div class="prog"><div style="font-family:var(--font-display);font-weight:800;font-size:15px">${pr.done}/${pr.total} · ${pr.stars}⭐</div>
+        <div class="bncc-codes"><span>${tr.topico}</span></div>
+        <div class="bar"><i style="width:${pr.pct}%"></i></div></div>
+    </div><div class="path">${nodes}</div></div>`;
+  }).join('');
+}
+function renderMD(){
+  document.getElementById('trilhas').innerHTML=D.mundoTrilhas.map(tr=>{
+    const nodes=tr.desafios.map((g,i)=>`<div class="node">${i>0?'<div class="connector"></div>':''}<div class="node-wrap"><div class="dot locked" style="background:var(--cream-2)" title="Em breve">${lockIcon()}</div><div class="label">${g.nome}</div></div></div>`).join('');
+    return `<div class="trilha"><div class="trilha-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+      <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.resumo}</p></div>
+      <div class="prog"><div style="font-family:var(--font-display);font-weight:800;font-size:13px;background:rgba(255,255,255,.25);padding:3px 11px;border-radius:999px">Em breve</div>
+        <div class="bncc-codes"><span>${tr.topico}</span></div></div>
+    </div><div class="path">${nodes}</div></div>`;
+  }).join('');
+}
+
+function renderEmBreve(nome, texto){
+  document.getElementById('trilhas').innerHTML=`<div class="trilha"><div style="padding:40px 30px;text-align:center;">
+    <div style="font-size:48px">🚧</div>
+    <h3 style="font-size:24px;margin:10px 0 6px">${nome} — em breve!</h3>
+    <p style="font-weight:600;color:var(--ink-soft);max-width:46ch;margin:0 auto;line-height:1.4">${texto}</p>
+  </div></div>`;
+}
+function renderCD(){
+  document.getElementById('trilhas').innerHTML=D.culturaTrilhas.map(tr=>{
+    const nodes=tr.desafios.map((g,i)=>`<div class="node">${i>0?'<div class="connector"></div>':''}<div class="node-wrap"><div class="dot locked" style="background:var(--cream-2)" title="Em breve">${lockIcon()}</div><div class="label">${g.nome}</div></div></div>`).join('');
+    return `<div class="trilha"><div class="trilha-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+      <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.resumo}</p></div>
+      <div class="prog"><div style="font-family:var(--font-display);font-weight:800;font-size:13px;background:rgba(255,255,255,.25);padding:3px 11px;border-radius:999px">Em breve</div>
+        <div class="bncc-codes"><span>${tr.topico}</span></div></div>
+    </div><div class="path">${nodes}</div></div>`;
+  }).join('');
+}
+function renderTX(){
+  document.getElementById('trilhas').innerHTML=D.transversalTrilhas.map(tr=>{
+    const nodes=tr.desafios.map((g,i)=>`<div class="node">${i>0?'<div class="connector"></div>':''}<div class="node-wrap"><div class="dot locked" style="background:var(--cream-2)" title="Em breve">${lockIcon()}</div><div class="label">${g.nome}</div></div></div>`).join('');
+    return `<div class="trilha"><div class="trilha-head" style="background:linear-gradient(110deg,${tr.cor},${tr.cor}dd)">
+      <span class="ic">${tr.icon}</span><div><h3>${tr.nome}</h3><p>${tr.resumo}</p></div>
+      <div class="prog"><div style="font-family:var(--font-display);font-weight:800;font-size:13px;background:rgba(255,255,255,.25);padding:3px 11px;border-radius:999px">Em breve</div>
+        <div class="bncc-codes"><span>${tr.topico}</span></div></div>
+    </div><div class="path">${nodes}</div></div>`;
+  }).join('');
+}
+
+const eixoTitle = { pc: ['Trilhas de aprendizagem','Pensamento Computacional'], md: ['Trilhas de Mundo Digital','Em breve'], cd: ['Cultura Digital','Em breve'], tx: ['Trilhas Transversais','Em breve'] };
+function selectEixo(id){
+  document.querySelectorAll('.eixo').forEach(el=>el.classList.toggle('active', el.dataset.eixo===id));
+  document.getElementById('trilhasTitle').textContent=eixoTitle[id][0];
+  document.getElementById('trilhasPill').textContent=eixoTitle[id][1];
+  if(id==='pc') renderPC(); else if(id==='md') renderMD(); else if(id==='tx') renderTX(); else renderCD();
+}
+document.querySelectorAll('.eixo').forEach(el=>{
+  el.addEventListener('click',()=>selectEixo(el.dataset.eixo));
+  el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selectEixo(el.dataset.eixo); } });
+});
+
+// carrossel dos eixos
+const carEl=document.getElementById('eixos'), carPrev=document.getElementById('carPrev'), carNext=document.getElementById('carNext');
+function carStep(){ const card=carEl.querySelector('.eixo'); return card? card.getBoundingClientRect().width+16 : 260; }
+function carUpdate(){
+  const max=carEl.scrollWidth-carEl.clientWidth-2;
+  carPrev.disabled = carEl.scrollLeft<=2;
+  carNext.disabled = carEl.scrollLeft>=max;
+}
+function carAnim(to){
+  const from=carEl.scrollLeft, d=to-from, t0=performance.now(), dur=340;
+  function fr(t){ const k=Math.min(1,(t-t0)/dur); carEl.scrollLeft=from+d*(0.5-0.5*Math.cos(k*Math.PI)); carUpdate(); if(k<1) requestAnimationFrame(fr); }
+  requestAnimationFrame(fr);
+}
+function carGo(dir){
+  const max=carEl.scrollWidth-carEl.clientWidth;
+  carAnim(Math.max(0, Math.min(max, carEl.scrollLeft + dir*carStep())));
+}
+carPrev.onclick=()=>carGo(-1);
+carNext.onclick=()=>carGo(1);
+carEl.addEventListener('scroll',carUpdate);
+window.addEventListener('resize',carUpdate);
+carUpdate();
+
+// abre direto num eixo via ?eixo= (ex.: vindo de outro link)
+const startEixo = new URLSearchParams(location.search).get('eixo') || 'pc';
+selectEixo(['pc','md','cd','tx'].includes(startEixo)?startEixo:'pc');
+
+// ---- intro: animação "Bit explica o MegaBloks" ----
+const introOv=document.getElementById('introOverlay'), introFr=document.getElementById('introFrame');
+function openIntro(){ if(!introFr.src) introFr.src='bit-explica.html'; introOv.classList.add('open'); }
+function closeIntro(){ introOv.classList.remove('open'); try{ introFr.contentWindow.postMessage({type:'pause'},'*'); }catch(e){} }
+document.getElementById('introBtn').onclick=openIntro;
+document.getElementById('introClose').onclick=closeIntro;
+introOv.addEventListener('click',e=>{ if(e.target===introOv) closeIntro(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeIntro(); });
+// auto-abre só na primeira visita
+if(!localStorage.getItem('megabloks.introVisto')){ localStorage.setItem('megabloks.introVisto','1'); setTimeout(openIntro, 600); }
+</script>
+</body>
+</html>

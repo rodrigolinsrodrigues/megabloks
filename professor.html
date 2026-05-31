@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Painel do Professor</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:18px; padding:13px 28px; background:var(--paper); border-bottom:2px solid var(--paper-edge); }
+  .topbar nav{ display:flex; gap:4px; margin-left:6px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:16px; color:var(--ink-soft); padding:8px 14px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); } .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .topbar .turma-sel{ margin-left:auto; display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:700; color:var(--ink-soft); font-size:14px; }
+  .topbar select{ font-family:var(--font-display); font-weight:700; border:2px solid var(--paper-edge); border-radius:10px; padding:8px 12px; background:var(--cream); color:var(--ink); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:24px 28px 50px; }
+  .head{ display:flex; align-items:flex-end; gap:14px; margin:4px 2px 20px; }
+  .head h1{ font-size:32px; }
+  .head .bncc-chip{ display:inline-flex; align-items:center; gap:7px; background:#eef4fb; color:#2a66ab; font-family:var(--font-display); font-weight:700; font-size:12.5px; padding:5px 13px; border-radius:999px; border:1.5px solid #d4e3f7; }
+
+  .kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:22px; }
+  .kpi{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:18px 20px; box-shadow:var(--shadow-sm); border-left:5px solid var(--kc,var(--coral)); }
+  .kpi .n{ font-family:var(--font-display); font-weight:800; font-size:34px; color:var(--ink); line-height:1; }
+  .kpi .l{ font-weight:700; color:var(--ink-soft); font-size:13px; margin-top:6px; }
+  .kpi .sub{ font-weight:700; font-size:12px; color:var(--ink-faint); margin-top:3px; }
+
+  .cols{ display:grid; grid-template-columns:1.4fr 1fr; gap:18px; }
+  .card{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:20px 22px; box-shadow:var(--shadow-sm); }
+  .card h2{ font-size:19px; margin-bottom:4px; }
+  .card .csub{ font-weight:700; color:var(--ink-faint); font-size:12.5px; margin-bottom:14px; }
+
+  .bars{ display:flex; flex-direction:column; gap:12px; }
+  .barline{ display:flex; align-items:center; gap:12px; }
+  .barline .nm{ width:120px; font-family:var(--font-display); font-weight:700; font-size:13px; display:flex; align-items:center; gap:7px; }
+  .barline .nm .ic{ width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:12px;flex:0 0 auto; }
+  .barline .track{ flex:1; height:22px; background:var(--cream-2); border-radius:999px; overflow:hidden; }
+  .barline .track i{ display:block; height:100%; border-radius:999px; }
+  .barline .val{ width:48px; text-align:right; font-family:var(--font-display); font-weight:800; font-size:13px; color:var(--ink-soft); }
+
+  /* bncc coverage */
+  .hab{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1.5px solid var(--paper-edge); }
+  .hab:last-child{ border-bottom:none; }
+  .hab .code{ font-family:var(--font-display); font-weight:800; font-size:12px; color:#2a66ab; background:#eef4fb; padding:3px 8px; border-radius:7px; flex:0 0 auto; width:74px; text-align:center; }
+  .hab .desc{ flex:1; font-weight:600; color:var(--ink-soft); font-size:12.5px; line-height:1.3; }
+  .hab .mini{ width:90px; height:9px; background:var(--cream-2); border-radius:999px; overflow:hidden; flex:0 0 auto; }
+  .hab .mini i{ display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3a86d9,#2fa39c); }
+  .hab .pct{ width:38px; text-align:right; font-family:var(--font-display); font-weight:800; font-size:12px; color:var(--ink-soft); flex:0 0 auto; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-family:var(--font-display); font-weight:700; font-size:12px; color:var(--ink-faint); padding:8px 10px; border-bottom:2px solid var(--paper-edge); text-transform:uppercase; letter-spacing:.03em; }
+  td{ padding:10px; border-bottom:1.5px solid var(--paper-edge); font-weight:700; font-size:13.5px; color:var(--ink); }
+  tr:hover td{ background:var(--cream); }
+  .stu{ display:flex; align-items:center; gap:10px; }
+  .stu .av{ width:32px;height:32px;border-radius:9px;background:linear-gradient(160deg,#fef3d6,#dff3f1);display:grid;place-items:center;flex:0 0 auto; }
+  .pbar{ width:120px;height:9px;background:var(--cream-2);border-radius:999px;overflow:hidden;display:inline-block;vertical-align:middle; }
+  .pbar i{ display:block;height:100%;border-radius:999px; }
+  .flag{ font-size:11px; font-weight:800; padding:2px 9px; border-radius:999px; }
+  .flag.ok{ background:#dff3e8;color:#2f7d57; } .flag.mid{ background:#fdf0d6;color:#9a7a2e; } .flag.low{ background:#fde0d8;color:#c0432e; }
+
+  @media(max-width:900px){ .kpis{grid-template-columns:1fr 1fr;} .cols{grid-template-columns:1fr;} .topbar nav{display:none;} }
+</style>
+</head>
+<body data-auth="professor">
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html">Trilhas</a>
+    <a href="professor.html" class="active">Painel do professor</a>
+  </nav>
+  <div class="turma-sel">Turma:
+    <select><option>4º ano B — Manhã</option><option>5º ano A — Tarde</option><option>3º ano C — Manhã</option></select>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <h1>Painel do professor</h1>
+    <span class="bncc-chip">✓ Acompanhamento por habilidades da BNCC Computação</span>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="cols" style="margin-bottom:18px;">
+    <div class="card">
+      <h2>📈 Evolução da turma</h2>
+      <div class="csub">Desafios concluídos (média da turma) nas últimas 8 semanas</div>
+      <div id="lineChart"></div>
+    </div>
+    <div class="card">
+      <h2>🧭 Desempenho por trilha</h2>
+      <div class="csub">% de conclusão média por trilha</div>
+      <div class="bars" id="trailBars"></div>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-bottom:18px;">
+    <div class="card">
+      <h2>🎯 Cobertura da BNCC Computação</h2>
+      <div class="csub">Eixo Pensamento Computacional · domínio médio da turma por habilidade</div>
+      <div id="habList"></div>
+    </div>
+    <div class="card">
+      <h2>⚡ Poderes mais usados</h2>
+      <div class="csub">Sensores e atuadores aplicados nos desafios</div>
+      <div class="bars" id="powerBars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>👩‍🎓 Alunos</h2>
+    <div class="csub">Clique para acompanhar a evolução individual</div>
+    <table>
+      <thead><tr><th>Aluno</th><th>Progresso</th><th>Estrelas</th><th>Tentativas/desafio</th><th>Tempo total</th><th>Situação</th></tr></thead>
+      <tbody id="stuRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="bit.js"></script>
+<script src="challenges-data.js"></script>
+<script src="progress.js"></script>
+<script>
+const D=window.MBData, T=window.MBProg.turma();
+const A=T.alunos, totalCh=T.totalDesafios;
+
+// ---- ordem global dos desafios + bncc ----
+const order=[]; D.trilhas.forEach(t=>t.desafios.forEach(d=>order.push(d)));
+
+// ---- KPIs ----
+const avgConcl=Math.round(A.reduce((s,a)=>s+a.feitos/a.total,0)/A.length*100);
+const avgStars=(A.reduce((s,a)=>s+a.stars,0)/A.length).toFixed(0);
+const avgTempo=Math.round(A.reduce((s,a)=>s+a.tempoMin,0)/A.length);
+const avgTent=(A.reduce((s,a)=>s+a.tentativas/Math.max(1,a.feitos),0)/A.length).toFixed(1);
+document.getElementById('kpis').innerHTML=`
+  <div class="kpi" style="--kc:#3a86d9"><div class="n">${A.length}</div><div class="l">alunos ativos</div><div class="sub">turma 4º ano B</div></div>
+  <div class="kpi" style="--kc:#4caf7d"><div class="n">${avgConcl}%</div><div class="l">conclusão média</div><div class="sub">${totalCh} desafios na plataforma</div></div>
+  <div class="kpi" style="--kc:#f4b740"><div class="n">${avgStars}⭐</div><div class="l">estrelas (média)</div><div class="sub">de ${totalCh*3} possíveis</div></div>
+  <div class="kpi" style="--kc:#ef6f5c"><div class="n">${avgTent}</div><div class="l">tentativas / desafio</div><div class="sub">${avgTempo} min em média na plataforma</div></div>`;
+
+// ---- line chart evolução ----
+const weeks=8;
+const avgEvol=[]; for(let w=0;w<weeks;w++){ avgEvol.push(A.reduce((s,a)=>s+a.evol[w],0)/A.length); }
+(function(){
+  const W=560,H=220,pad=34, maxY=totalCh;
+  const xs=i=>pad+ i*(W-pad-14)/(weeks-1);
+  const ys=v=>H-pad - v/maxY*(H-pad-16);
+  const pts=avgEvol.map((v,i)=>[xs(i),ys(v)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L ${xs(weeks-1)} ${H-pad} L ${pad} ${H-pad} Z`;
+  let grid=''; for(let g=0;g<=maxY;g+=Math.ceil(maxY/4)){ const y=ys(g); grid+=`<line x1="${pad}" y1="${y}" x2="${W-14}" y2="${y}" stroke="#efe2d2" stroke-width="1"/><text x="6" y="${y+4}" font-size="10" fill="#a59ea8" font-family="Nunito">${g}</text>`; }
+  const dots=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="#3a86d9" stroke-width="3"/>`).join('');
+  const labels=avgEvol.map((v,i)=>`<text x="${xs(i)}" y="${H-12}" font-size="10" fill="#a59ea8" text-anchor="middle" font-family="Nunito">S${i+1}</text>`).join('');
+  document.getElementById('lineChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a86d9" stop-opacity=".28"/><stop offset="1" stop-color="#3a86d9" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#3a86d9" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labels}</svg>`;
+})();
+
+// ---- desempenho por trilha ----
+document.getElementById('trailBars').innerHTML=D.trilhas.map(tr=>{
+  const n=tr.desafios.length;
+  const avg=A.reduce((s,a)=>s+(a.porTrilha[tr.id]||0),0)/A.length/n;
+  const pct=Math.round(avg*100);
+  return `<div class="barline"><div class="nm"><span class="ic" style="background:${tr.cor}">${tr.icon}</span>${tr.nome}</div><div class="track"><i style="width:${pct}%;background:${tr.cor}"></i></div><div class="val">${pct}%</div></div>`;
+}).join('');
+
+// ---- cobertura bncc por habilidade ----
+// proporção da turma que concluiu cada desafio = média(feitos>gi)
+const habAgg={};
+order.forEach((d,gi)=>{ const prop=A.reduce((s,a)=>s+(a.feitos>gi?1:0),0)/A.length; (habAgg[d.bncc]=habAgg[d.bncc]||[]).push(prop); });
+document.getElementById('habList').innerHTML=Object.keys(habAgg).map(code=>{
+  const pct=Math.round(habAgg[code].reduce((s,v)=>s+v,0)/habAgg[code].length*100);
+  return `<div class="hab"><span class="code">${code}</span><span class="desc">${D.habilidades[code]||''}</span><span class="mini"><i style="width:${pct}%"></i></span><span class="pct">${pct}%</span></div>`;
+}).join('');
+
+// ---- poderes mais usados (derivado dos desafios com cada poder) ----
+const powerUse={};
+D.trilhas.forEach(tr=>tr.desafios.forEach(d=>{(d.poderes||[]).forEach(p=>{ powerUse[p]=(powerUse[p]||0)+1; });}));
+const maxUse=Math.max(1,...Object.values(powerUse));
+document.getElementById('powerBars').innerHTML=Object.keys(powerUse).sort((a,b)=>powerUse[b]-powerUse[a]).slice(0,7).map(id=>{
+  const p=D.powerById[id], pct=Math.round(powerUse[id]/maxUse*100);
+  return `<div class="barline"><div class="nm"><span style="font-size:16px">${p.icon}</span>${p.nome.replace('Sensor ','').replace('Atuador ','')}</div><div class="track"><i style="width:${pct}%;background:${p.cor}"></i></div><div class="val">${powerUse[id]}×</div></div>`;
+}).join('');
+
+// ---- tabela de alunos ----
+function flag(a){ const r=a.feitos/a.total; if(r>=0.7) return '<span class="flag ok">em dia</span>'; if(r>=0.4) return '<span class="flag mid">atenção</span>'; return '<span class="flag low">apoio</span>'; }
+function pcolor(r){ return r>=0.7?'#4caf7d':r>=0.4?'#f4b740':'#ef6f5c'; }
+document.getElementById('stuRows').innerHTML=A.sort((a,b)=>b.feitos-a.feitos).map(a=>{
+  const r=a.feitos/a.total;
+  return `<tr>
+    <td><div class="stu"><div class="av">${bitSVG(24)}</div>${a.nome}</div></td>
+    <td><span class="pbar"><i style="width:${Math.round(r*100)}%;background:${pcolor(r)}"></i></span> ${a.feitos}/${a.total}</td>
+    <td>${a.stars}⭐</td>
+    <td>${(a.tentativas/Math.max(1,a.feitos)).toFixed(1)}</td>
+    <td>${a.tempoMin} min</td>
+    <td>${flag(a)}</td>
+  </tr>`;
+}).join('');
+</script>
+</body>
+</html>

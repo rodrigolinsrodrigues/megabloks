@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Conquistas</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:16px; padding:13px 26px; background:var(--paper); border-bottom:2px solid var(--paper-edge); flex-wrap:wrap; }
+  .topbar nav{ display:flex; gap:2px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--ink-soft); padding:8px 13px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); } .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .wrap{ max-width:1000px; margin:0 auto; padding:26px; }
+  .head{ display:flex; align-items:center; gap:18px; margin:4px 2px 20px; }
+  .head .av{ width:84px;height:84px;border-radius:22px;background:linear-gradient(160deg,#fef3d6,#dff3f1);display:grid;place-items:center;flex:0 0 auto; }
+  .head h1{ font-size:30px; } .head p{ font-weight:700;color:var(--ink-soft);margin:4px 0 0; }
+  .kpis{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .kpi{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:18px; text-align:center; box-shadow:var(--shadow-sm); }
+  .kpi .n{ font-family:var(--font-display); font-weight:800; font-size:32px; } .kpi .l{ font-weight:700; color:var(--ink-soft); font-size:13px; }
+  h2{ font-size:22px; margin:0 0 14px; }
+  .badges{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px; }
+  .badge{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:18px 14px; text-align:center; box-shadow:var(--shadow-sm); }
+  .badge.locked{ opacity:.5; filter:grayscale(.7); }
+  .badge .disc{ width:64px;height:64px;margin:0 auto;border-radius:18px;display:grid;place-items:center;font-size:30px; }
+  .badge .nm{ font-family:var(--font-display); font-weight:800; font-size:14px; margin-top:8px; }
+  .badge .ds{ font-weight:700; font-size:11.5px; color:var(--ink-faint); margin-top:3px; line-height:1.3; }
+</style>
+</head>
+<body data-auth="any">
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html">Trilhas</a>
+    <a href="conquistas.html" class="active">Conquistas</a>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="sobre.html">Sobre</a>
+    <a href="planos.html" class="prof-only">Planos de aula</a>
+    <a href="professor.html" class="prof-only">Painel</a>
+  </nav>
+  <div class="right" style="margin-left:auto"></div>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <div class="av" id="av"></div>
+    <div><h1 id="hello">Minhas conquistas</h1><p>Cada estrela e medalha mostra o seu progresso! ⭐</p></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <h2>🏅 Medalhas</h2>
+  <div class="badges" id="badges"></div>
+</div>
+
+<script src="bit.js"></script>
+<script src="challenges-data.js"></script>
+<script src="progress.js"></script>
+<script>
+const D=window.MBData, P=window.MBProg;
+document.getElementById('av').innerHTML=bitSVG(64,{eyes:'happy'});
+const nome=(window.MBAuth&&MBAuth.get()&&MBAuth.get().name)|| (P.student&&P.student());
+if(nome&&nome!=='Você') document.getElementById('hello').textContent='Conquistas de '+nome;
+
+const done=D.trilhas.reduce((s,t)=>s+t.desafios.filter(d=>P.get(d.id)).length,0);
+const total=D.trilhas.reduce((s,t)=>s+t.desafios.length,0);
+const stars=P.totalStars();
+const lvl=Math.floor(stars/6)+1;
+document.getElementById('kpis').innerHTML=`
+  <div class="kpi"><div class="n">${stars}⭐</div><div class="l">estrelas</div></div>
+  <div class="kpi"><div class="n">${done}/${total}</div><div class="l">desafios concluídos</div></div>
+  <div class="kpi"><div class="n">Nível ${lvl}</div><div class="l">a cada 6 ⭐ sobe</div></div>`;
+
+const got3 = D.trilhas.some(t=>t.desafios.some(d=>(P.get(d.id)||{}).stars===3));
+const t1done = D.trilhas[0] && P.trailProgress(D.trilhas[0].id).done===D.trilhas[0].desafios.length;
+const badges=[
+  {e:'🚩',n:'Primeiro passo',d:'Concluiu 1 desafio',on:done>=1,bg:'#fef0d2'},
+  {e:'⭐',n:'Colecionador',d:'Ganhou 10 estrelas',on:stars>=10,bg:'#fff0cf'},
+  {e:'🌟',n:'Estrela máxima',d:'3 estrelas num desafio',on:got3,bg:'#ffe6c2'},
+  {e:'🔁',n:'Mestre do laço',d:'Concluiu a trilha Repetição',on:D.trilhas[1]&&P.trailProgress(D.trilhas[1].id).done>0,bg:'#fde0d8'},
+  {e:'🔀',n:'Tomada de decisão',d:'Chegou em Decisões & Sensores',on:D.trilhas[2]&&P.trailProgress(D.trilhas[2].id).done>0,bg:'#d7f0ec'},
+  {e:'🤖',n:'Robótica',d:'Chegou em Robótica & Poderes',on:D.trilhas[3]&&P.trailProgress(D.trilhas[3].id).done>0,bg:'#fdeccb'},
+  {e:'🧭',n:'Trilha completa',d:'Terminou uma trilha inteira',on:D.trilhas.some(t=>P.trailProgress(t.id).done===t.desafios.length),bg:'#dbeafb'},
+  {e:'🏆',n:'Campeão MegaBloks',d:'Concluiu tudo!',on:done===total,bg:'#ece2fb'},
+];
+document.getElementById('badges').innerHTML=badges.map(b=>`
+  <div class="badge ${b.on?'':'locked'}"><div class="disc" style="background:${b.on?b.bg:'var(--cream-2)'}">${b.on?b.e:'🔒'}</div>
+  <div class="nm">${b.n}</div><div class="ds">${b.d}</div></div>`).join('');
+</script>
+</body>
+</html>

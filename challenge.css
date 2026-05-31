@@ -1,0 +1,54 @@
+/* ===================== Player de Desafio ===================== */
+.ch-top .trail-tag{ display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; color:var(--ink-soft); font-size:14px; }
+.ch-top .trail-tag .ic{ width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:14px; }
+.ch-top .ch-name{ font-family:var(--font-display); font-weight:800; font-size:17px; color:var(--ink); }
+
+/* painel direito do desafio */
+.ch-panel{ flex:0 0 430px; background:var(--paper); border-left:2px solid var(--paper-edge); display:flex; flex-direction:column; overflow-y:auto; }
+.ch-sec{ padding:16px 18px; border-bottom:2px solid var(--paper-edge); }
+.obj-head{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.obj-head h3{ font-family:var(--font-display); font-size:19px; }
+.bncc-chip{ display:inline-flex; align-items:center; gap:6px; background:#eef4fb; color:#2a66ab; font-family:var(--font-display); font-weight:700; font-size:12px; padding:4px 11px; border-radius:999px; border:1.5px solid #d4e3f7; cursor:help; }
+.obj-text{ font-weight:600; color:var(--ink-soft); font-size:15px; line-height:1.45; }
+.hint{ margin-top:10px; background:#fff7ea; border:1.5px solid #f3e2bf; border-radius:12px; padding:10px 13px; font-weight:600; color:#9a7a2e; font-size:13.5px; display:none; }
+.hint.show{ display:block; }
+.hint-btn{ background:none; border:none; color:var(--teal); font-family:var(--font-display); font-weight:700; font-size:13px; cursor:pointer; padding:6px 0; }
+
+/* palco em grade */
+.grid-host{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; background:linear-gradient(180deg,#eef7f3,#f7f1e6); }
+.grid-stage{ position:relative; border-radius:14px; overflow:hidden; box-shadow:var(--shadow-md); border:3px solid #fff; }
+.cell{ position:absolute; box-sizing:border-box; }
+.cell .ic{ position:absolute; inset:0; display:grid; place-items:center; font-size:18px; }
+.cena-tag{ position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:6; background:rgba(255,255,255,.92); border:1.5px solid var(--paper-edge); border-radius:999px; padding:4px 13px; font-family:var(--font-display); font-weight:700; font-size:12.5px; color:var(--ink); box-shadow:var(--shadow-sm); white-space:nowrap; }
+.bit-cell{ position:absolute; z-index:5; transition:left .26s ease, top .26s ease; display:grid; place-items:center; }
+.bit-cell.crash{ animation:shake .3s; }
+@keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+.face-arrow{ position:absolute; z-index:6; color:var(--ink); filter:drop-shadow(0 1px 1px rgba(255,255,255,.8)); transition:left .26s, top .26s, transform .2s; }
+.led-glow{ position:absolute; z-index:4; border-radius:50%; filter:blur(6px); opacity:.85; transition:left .26s, top .26s; }
+
+/* botões de ação do desafio */
+.ch-actions{ display:flex; gap:10px; padding:14px 18px; border-top:2px solid var(--paper-edge); background:var(--paper); }
+.ch-actions .btn{ flex:1; justify-content:center; }
+
+/* poderes disponíveis */
+.powers-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.power-chip{ display:flex; align-items:center; gap:7px; background:var(--cream); border:1.5px solid var(--paper-edge); border-radius:10px; padding:5px 10px; font-weight:700; font-size:12.5px; color:var(--ink); }
+.power-chip .pic{ font-size:15px; }
+.power-chip.new{ border-color:var(--yellow); box-shadow:0 0 0 2px rgba(244,183,64,.25); }
+
+/* status execução */
+.run-status{ display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--ink-soft); padding:0 18px 12px; }
+.dot-live{ width:9px;height:9px;border-radius:50%;background:#cfc8d6; }
+.dot-live.on{ background:#4caf7d; animation:pulse 1s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* modal de sucesso */
+.win-stars{ display:flex; justify-content:center; gap:10px; margin:6px 0 16px; }
+.win-stars svg{ animation:pop .4s backwards; }
+.win-stars svg:nth-child(2){ animation-delay:.12s; } .win-stars svg:nth-child(3){ animation-delay:.24s; }
+@keyframes pop{ from{ transform:scale(0) rotate(-30deg); } to{ transform:scale(1); } }
+.win-metrics{ display:flex; gap:12px; justify-content:center; margin-bottom:18px; }
+.win-metric{ text-align:center; background:var(--cream); border:1.5px solid var(--paper-edge); border-radius:12px; padding:10px 16px; min-width:78px; }
+.win-metric .n{ font-family:var(--font-display); font-weight:800; font-size:22px; color:var(--ink); }
+.win-metric .l{ font-weight:700; font-size:11px; color:var(--ink-soft); }
+.bncc-badge-bar{ display:flex; align-items:center; gap:8px; background:#eef4fb; border:1.5px solid #d4e3f7; border-radius:999px; padding:6px 14px; font-family:var(--font-display); font-weight:700; font-size:12px; color:#2a66ab; }

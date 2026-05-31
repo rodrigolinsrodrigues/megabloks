@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit explica o MegaBloks</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html,body{ height:100%; margin:0; background:#2a2733; overflow:hidden; }
+  /* palco fixo 960x540 escalado */
+  .stage-wrap{ position:fixed; inset:0; display:grid; place-items:center; }
+  .stage{ position:relative; width:960px; height:540px; border-radius:24px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.45); transform-origin:center; }
+  .scene{ position:absolute; inset:0; opacity:0; transition:opacity .5s ease; display:grid; place-items:center; }
+  .scene.on{ opacity:1; }
+
+  /* chão e cenário */
+  .ground{ position:absolute; left:0; right:0; bottom:0; height:26%; background:#bfe8c9; border-top:5px dashed #8fd6a6; }
+  .sky-dots{ position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.5) 2px, transparent 2px); background-size:34px 34px; opacity:.5; }
+
+  /* Bit */
+  .bit{ position:absolute; z-index:5; transition:left .6s cubic-bezier(.34,1.4,.6,1), bottom .6s ease, transform .3s; }
+  .bit.bob{ animation:bob 2.2s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-14px) rotate(1deg);} }
+  .bit.jump{ animation:jump .7s ease; }
+  @keyframes jump{ 0%{transform:translateY(0)} 40%{transform:translateY(-70px) rotate(8deg)} 70%{transform:translateY(0) rotate(-4deg)} 100%{transform:translateY(0)} }
+
+  /* balão de fala */
+  .bubble{ position:absolute; z-index:6; max-width:360px; background:#fff; border:3px solid rgba(52,48,63,.12); border-radius:22px; padding:16px 22px; font-family:var(--font-display); font-weight:700; font-size:24px; color:var(--ink); line-height:1.25; box-shadow:0 10px 30px rgba(0,0,0,.18); opacity:0; transform:translateY(10px) scale(.96); transition:opacity .4s, transform .4s; }
+  .bubble.show{ opacity:1; transform:translateY(0) scale(1); }
+  .bubble::after{ content:""; position:absolute; left:-12px; bottom:26px; width:22px; height:22px; background:#fff; border-left:3px solid rgba(52,48,63,.12); border-bottom:3px solid rgba(52,48,63,.12); transform:rotate(45deg); }
+  .bubble.right::after{ left:auto; right:-12px; transform:rotate(225deg); }
+
+  .title-pop{ position:absolute; top:54px; left:50%; transform:translateX(-50%); font-family:var(--font-display); font-weight:800; font-size:30px; color:var(--ink); opacity:0; transition:opacity .5s, transform .5s; }
+  .scene.on .title-pop{ opacity:1; }
+
+  /* blocos empilhando (cena 2) */
+  .blk{ font-family:var(--font-display); font-weight:700; color:#fff; padding:11px 18px; border-radius:10px; font-size:20px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.15); opacity:1; }
+  .scene.on .blk{ animation:blkIn .5s; }
+  @keyframes blkIn{ from{ opacity:0; transform:translateX(-30px);} to{ opacity:1; transform:translateX(0);} }
+
+  /* cartões de eixo (cena 4) */
+  .eixo-mini{ width:190px; background:#fff; border-radius:18px; padding:18px; box-shadow:0 12px 28px rgba(0,0,0,.14); border-top:6px solid var(--ec); opacity:1; }
+  .scene.on .eixo-mini{ animation:cardIn .5s; }
+  @keyframes cardIn{ from{ opacity:0; transform:translateY(24px);} to{ opacity:1; transform:translateY(0);} }
+  .eixo-mini .em{ font-size:34px; } .eixo-mini h4{ font-size:18px; margin:6px 0 0; } .eixo-mini p{ font-size:13px; font-weight:700; color:var(--ink-soft); margin:4px 0 0; }
+
+  /* grade mini (cena 3) */
+  .mini-grid{ display:grid; gap:5px; }
+  .mini-grid .gc{ width:46px; height:46px; border-radius:9px; background:rgba(255,255,255,.7); border:2px solid rgba(255,255,255,.9); }
+  .mini-grid .gc.goal{ background:#bfe8c9; display:grid; place-items:center; font-size:24px; }
+  .pkt{ position:absolute; font-size:34px; transition:left .55s cubic-bezier(.5,0,.3,1), top .55s; z-index:4; }
+
+  /* power chips (cena 6) */
+  .pchip{ display:inline-flex; align-items:center; gap:8px; background:#fff; border-radius:14px; padding:10px 16px; font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--ink); box-shadow:0 8px 20px rgba(0,0,0,.12); opacity:1; }
+  .scene.on .pchip{ animation:popIn .45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.5);} to{ opacity:1; transform:scale(1);} }
+
+  /* barras (cena 7) */
+  .bar-row{ display:flex; align-items:flex-end; gap:14px; height:150px; }
+  .bar{ width:40px; background:linear-gradient(#5b9ff0,#3a86d9); border-radius:8px 8px 0 0; height:var(--h); }
+  .scene.on .bar{ animation:grow .8s cubic-bezier(.3,1,.4,1); }
+  @keyframes grow{ from{ height:0;} to{ height:var(--h);} }
+
+  /* confete (cena final) */
+  .confetti span{ position:absolute; top:-30px; font-size:24px; animation:fall linear infinite; }
+  @keyframes fall{ to{ transform:translateY(620px) rotate(540deg);} }
+
+  /* controles */
+  .controls{ position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.96); border-radius:999px; padding:9px 16px; box-shadow:0 10px 30px rgba(0,0,0,.3); z-index:50; }
+  .controls button{ border:none; background:var(--cream-2); width:44px; height:44px; border-radius:50%; cursor:pointer; font-size:18px; color:var(--ink); display:grid; place-items:center; }
+  .controls button.play{ background:var(--coral); color:#fff; width:50px; height:50px; font-size:20px; }
+  .dots{ display:flex; gap:7px; }
+  .dots i{ width:10px; height:10px; border-radius:50%; background:var(--paper-edge); cursor:pointer; transition:.2s; }
+  .dots i.on{ background:var(--coral); width:26px; border-radius:999px; }
+  .scene-counter{ font-family:var(--font-display); font-weight:700; color:var(--ink-soft); font-size:14px; min-width:42px; text-align:center; }
+  .replay-hint{ position:fixed; top:18px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,.8); font-family:var(--font-display); font-weight:700; font-size:14px; z-index:50; }
+</style>
+</head>
+<body>
+<div class="replay-hint">🎬 Bit explica o MegaBloks</div>
+<div class="stage-wrap">
+  <div class="stage" id="stage"></div>
+</div>
+
+<div class="controls">
+  <button id="prev" title="Anterior">◀</button>
+  <button class="play" id="play" title="Play/Pause">⏸</button>
+  <button id="next" title="Próximo">▶</button>
+  <span class="scene-counter" id="counter">1/8</span>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script src="bit.js"></script>
+<script src="bit-explica.js"></script>
+</body>
+</html>

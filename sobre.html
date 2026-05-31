@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBloks — Sobre & BNCC</title>
+<link rel="stylesheet" href="brand.css">
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<style>
+  .topbar{ position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:16px; padding:13px 26px; background:var(--paper); border-bottom:2px solid var(--paper-edge); flex-wrap:wrap; }
+  .topbar nav{ display:flex; gap:2px; }
+  .topbar nav a{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--ink-soft); padding:8px 13px; border-radius:999px; }
+  .topbar nav a:hover{ background:var(--cream-2); } .topbar nav a.active{ background:var(--coral); color:#fff; }
+  .wrap{ max-width:980px; margin:0 auto; padding:26px; }
+  .hero{ display:flex; align-items:center; gap:24px; background:radial-gradient(120% 130% at 100% 0%,#fbe2cf,transparent 60%),var(--cream-2); border-radius:var(--r-xl); padding:28px 32px; margin-bottom:26px; }
+  .hero .bit{ width:120px; flex:0 0 auto; }
+  .hero h1{ font-size:34px; } .hero p{ font-weight:600; color:var(--ink-soft); font-size:17px; line-height:1.45; margin:10px 0 0; max-width:52ch; }
+  .seal{ display:inline-flex; align-items:center; gap:8px; background:#fff; border:2px solid var(--paper-edge); border-radius:999px; padding:6px 14px; font-family:var(--font-display); font-weight:700; font-size:13px; color:#2a66ab; margin-top:12px; }
+  h2{ font-size:23px; margin:28px 2px 14px; }
+  .eixos{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .eixo{ background:var(--paper); border:2px solid var(--paper-edge); border-top:5px solid var(--ec); border-radius:var(--r-lg); padding:20px; box-shadow:var(--shadow-sm); }
+  .eixo h3{ font-size:18px; } .eixo p{ font-weight:600; color:var(--ink-soft); font-size:13.5px; line-height:1.4; margin:8px 0 0; }
+  .eixo .st{ display:inline-block; margin-top:10px; font-family:var(--font-display); font-weight:700; font-size:11px; padding:3px 10px; border-radius:999px; color:#fff; }
+  .habs{ background:var(--paper); border:2px solid var(--paper-edge); border-radius:var(--r-lg); padding:8px 22px; box-shadow:var(--shadow-sm); }
+  .hab{ display:flex; gap:12px; padding:11px 0; border-bottom:1.5px solid var(--paper-edge); }
+  .hab:last-child{ border-bottom:none; }
+  .hab .code{ font-family:var(--font-display); font-weight:800; font-size:12px; color:#2a66ab; background:#eef4fb; padding:3px 9px; border-radius:7px; height:fit-content; white-space:nowrap; }
+  .hab .desc{ font-weight:600; color:var(--ink-soft); font-size:13.5px; line-height:1.4; }
+  @media(max-width:760px){ .eixos{grid-template-columns:1fr;} .hero{flex-direction:column;text-align:center;} }
+</style>
+</head>
+<body data-auth="any">
+<header class="topbar">
+  <a class="mb-logo" href="index.html"><span class="mark"><span></span></span><span class="word">Mega<b>Bloks</b></span></a>
+  <nav>
+    <a href="index.html">Trilhas</a>
+    <a href="conquistas.html">Conquistas</a>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="sobre.html" class="active">Sobre</a>
+    <a href="planos.html" class="prof-only">Planos de aula</a>
+    <a href="professor.html" class="prof-only">Painel</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="bit" id="bit"></div>
+    <div>
+      <h1>Sobre o MegaBloks</h1>
+      <p>O MegaBloks é uma plataforma de desafios para crianças aprenderem <b>pensamento computacional</b> programando em blocos com o robô Bit — do jeitinho que a BNCC Computação propõe para o Ensino Fundamental.</p>
+      <span class="seal">✓ Alinhado à BNCC Computação</span>
+    </div>
+  </div>
+
+  <h2>Os três eixos da BNCC Computação</h2>
+  <div class="eixos" id="eixos"></div>
+
+  <h2>Algumas habilidades trabalhadas</h2>
+  <div class="habs" id="habs"></div>
+</div>
+
+<script src="bit.js"></script>
+<script src="challenges-data.js"></script>
+<script>
+const D=window.MBData;
+document.getElementById('bit').innerHTML=bitSVG(120,{wave:true});
+document.getElementById('eixos').innerHTML=D.eixos.map(e=>`
+  <div class="eixo" style="--ec:${e.cor}"><h3>${e.nome}</h3><p>${e.desc}</p>
+  <span class="st" style="background:${e.cor}">${e.id==='pc'?'Foco das trilhas':'Em desenvolvimento'}</span></div>`).join('');
+document.getElementById('habs').innerHTML=Object.entries(D.habilidades).map(([c,t])=>`
+  <div class="hab"><span class="code">${c}</span><span class="desc">${t}</span></div>`).join('');
+</script>
+</body>
+</html>
